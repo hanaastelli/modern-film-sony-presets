@@ -1,0 +1,53 @@
+$base = "$HOME\Desktop\ModernFilm_Sony_Presets"
+New-Item -ItemType Directory -Path $base
+
+$folders = @(
+"01_Cinematic","02_Daylight","03_Urban",
+"04_Portraits","05_Film","06_Moody"
+)
+
+foreach ($f in $folders) {
+ New-Item -ItemType Directory -Path "$base\$f"
+}
+
+function MakePreset($path,$name,$content){
+ $file = "$path\$name.xmp"
+ Set-Content -Path $file -Value $content
+}
+
+# Example preset (template reused)
+$template = @"
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:Name="{NAME}"
+   crs:Exposure="0.20"
+   crs:Contrast="20"
+   crs:Highlights="-50"
+   crs:Shadows="40"
+   crs:Clarity="10"
+   crs:Vibrance="20"
+   crs:GrainAmount="15"/>
+ </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+"@
+
+$presetNames = @(
+"Neo Noir Sony","Blade Glow Sony","Soft Cinema Sony","Night Chrome Sony","Teal Gold Sony",
+"Clean Airy Sony","Golden Dust Sony","Earth Matte Sony","Sun Pop Sony","Soft Highlight Sony",
+"Concrete Fade Sony","Rust Steel Sony","Downtown Punch Sony","Shadow Lines Sony","Cool Street Sony",
+"Cream Skin Sony","Editorial Cool Sony","Warm Portrait Sony","Natural Light Sony","Soft Fade Portrait Sony",
+"Kodak Gold Sony","Fuji Green Sony","Portra Soft Sony","Vintage 90s Sony","Film Matte Sony",
+"Rain Blue Sony","Fog Wash Sony","Dark Velvet Sony","Shadow Tint Sony","Low Key Sony"
+)
+
+$i = 0
+foreach ($name in $presetNames) {
+ $folder = $folders[[math]::Floor($i/5)]
+ $content = $template.Replace("{NAME}",$name)
+ MakePreset "$base\$folder" $name $content
+ $i++
+}
+
+Write-Host "DONE: Preset pack created on Desktop"
